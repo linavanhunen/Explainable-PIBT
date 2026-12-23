@@ -1,0 +1,20 @@
+Movement Explanations for agent 101
+Q: Why did agent 101 have restricted movement at timestep 28?
+A: Agent 101 was pushed by agent 55.
+Additionally, the following blocked movement:
+ - Agent 55 at (23, 5) blocked movement down (dynamic).
+ - Obstacle at (24, 4) blocked movement right.
+Q: Why did agent 101 have restricted movement at timestep 29?
+A: Agent 101 was pushed by agent 55.
+Additionally, the following blocked movement:
+ - Agent 55 at (23, 4) blocked movement right (dynamic).
+ - Obstacle at (22, 5) blocked movement down.
+Q: Why did agent 101 have restricted movement at timestep 35?
+A: Agent 101 was pushed by agent 133.
+Additionally, the following blocked movement:
+ - Obstacle at (24, 4) blocked movement up.
+ - Agent 133 at (23, 5) blocked movement left (dynamic).
+Q: Why did agent 101 have restricted movement at timestep 53?
+A: Agent 101 was pushed by agent 133.
+Additionally, the following blocked movement:
+ - Obstacle at (22, 5) blocked movement left.

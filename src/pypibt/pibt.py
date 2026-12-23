@@ -1,4 +1,5 @@
 """Priority Inheritance with Backtracking (PIBT) algorithm for MAPF."""
+import logging
 import numpy as np
 
 from .dist_table import DistTable
@@ -76,9 +77,16 @@ class PIBT:
         self.NIL_COORD: Coord = self.grid.shape  # meaning \bot
         self.occupied_now = np.full(grid.shape, self.NIL, dtype=int)
         self.occupied_nxt = np.full(grid.shape, self.NIL, dtype=int)
-
+    
         # used for tie-breaking
         self.rng = np.random.default_rng(seed)
+
+        self.logger = logging.getLogger("pypibt")
+        self.logger.setLevel(logging.INFO)
+        handler=logging.FileHandler("pibt.log")
+        formatter = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+        handler.setFormatter(formatter)
+        self.logger.addHandler(handler)
 
     def funcPIBT(self, Q_from: Config, Q_to: Config, i: int) -> bool:
         """Core PIBT function for single agent planning with priority inheritance.
@@ -105,31 +113,61 @@ class PIBT:
 
         # vertex assignment
         for v in C:
+
             # avoid vertex collision
             if self.occupied_nxt[v] != self.NIL:
+                self.logger.info("Agent %d cannot move to %s, occupied by agent %d", i, v, self.occupied_nxt[v])
                 continue
 
             j = self.occupied_now[v]
 
             # avoid edge collision
             if j != self.NIL and Q_to[j] == Q_from[i]:
+                self.logger.info(
+                "EDGE BLOCK: Agent %d wants %s but agent %d is moving from there",
+                i, v, j
+                )
                 continue
+
+            
+            # priority inheritance (j != i due to the second condition)
+            if j != self.NIL and Q_to[j] == self.NIL_COORD:
+                self.logger.info(
+                "DEPENDENCY: Agent %d depends on agent %d for vertex %s",
+                i, j, v
+            )
 
             # reserve next location
             Q_to[i] = v
             self.occupied_nxt[v] = i
 
-            # priority inheritance (j != i due to the second condition)
-            if (
-                j != self.NIL
-                and (Q_to[j] == self.NIL_COORD)
-                and (not self.funcPIBT(Q_from, Q_to, j))
-            ):
-                continue
+            # priority inheritance
+            if j != self.NIL and Q_to[j] == self.NIL_COORD:
+                self.logger.info(
+                    "DEPENDENCY: Agent %d depends on agent %d for vertex %s",
+                    i, j, v
+                )
+                self.logger.info(
+                    "INHERIT: Agent %d inherits priority to agent %d",
+                    i, j
+                )
+
+                if not self.funcPIBT(Q_from, Q_to, j):
+                    self.logger.info(
+                        "BACKTRACK: Agent %d failed to resolve dependency on agent %d",
+                        i, j
+                    )
+                    continue
+
+                self.logger.info(
+                    "RESOLVED: Agent %d can now move because agent %d moved",
+                    i, j
+                )
 
             return True
 
         # failed to secure node
+        self.logger.info("FAIL: Agent %d failed to secure a position", i)
         Q_to[i] = Q_from[i]
         self.occupied_nxt[Q_from[i]] = i
         return False
@@ -158,6 +196,7 @@ class PIBT:
         A = sorted(list(range(N)), key=lambda i: priorities[i], reverse=True)
         for i in A:
             if Q_to[i] == self.NIL_COORD:
+                self.logger.info("START PIBT for agent %d (priority %.2f)", i, priorities[i])
                 self.funcPIBT(Q_from, Q_to, i)
 
         # cleanup
@@ -195,6 +234,7 @@ class PIBT:
         configs = [self.starts]
         while len(configs) <= max_timestep:
             # obtain new configuration
+            self.logger.info("Timestep %d, priorities: %s", len(configs), priorities)
             Q = self.step(configs[-1], priorities)
             configs.append(Q)
 

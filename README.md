@@ -38,6 +38,20 @@ uv sync
 uv run python app.py -m assets/random-32-32-10.map -i assets/random-32-32-10-random-1.scen -N 200
 ```
 
+## NEW ADDITIONS
+
+## create diagram (update agent num in file)
+
+```sh
+uv run python src\pypibt\generate_routes.py
+```
+
+## create dependencies (run before running a new exemplar mapf instance only)
+
+```sh
+uv run python src\pypibt\dependencies.py
+```
+
 The result will be saved in `output.txt`
 The grid maps and scenarios in `assets/` are from [MAPF benchmarks](https://movingai.com/benchmarks/mapf/index.html).
 
